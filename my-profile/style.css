@@ -1,0 +1,493 @@
+/* 60-30-10 법칙 기반 클린 블루(Clean Blue) 색상 팔레트 */
+:root {
+  /* 60% 배경 & 카드 */
+  --bg: #f8f9fa;
+  --surface: #ffffff;
+  --border: #e5e7eb;
+  --border-hover: #bfdbfe;
+
+  /* 30% 글자 & 구조 */
+  --text: #1f2937;
+  --text-muted: #6b7280;
+  --chip-bg: #f3f4f6;
+
+  /* 10% 포인트 (클린 블루) */
+  --accent: #2563eb;
+  --accent-dark: #1d4ed8;
+  --accent-soft: #eff6ff;
+  --accent-border: #dbeafe;
+
+  /* 둥근 모서리 & 그림자 */
+  --radius-card: 24px;
+  --radius-md: 14px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-hover: 0 12px 28px rgba(37, 99, 235, 0.08);
+}
+
+/* 기본 여백 초기화 */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  padding: 48px 20px 36px;
+}
+
+.page-wrap {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+/* 12칸 벤토 그리드(Bento Grid) */
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 16px;
+}
+
+/* 공통 카드 스타일 */
+.card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 28px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+  border-color: var(--border-hover);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.card-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.card-label-light {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.mini-pill {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--accent);
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+/* 1. 히어로 카드 (8칸) */
+.card-hero {
+  grid-column: span 8;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background-color: var(--text);
+  color: #ffffff;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--accent);
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  padding: 7px 14px;
+  border-radius: 999px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.18);
+}
+
+.name {
+  font-size: 2.35rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin-bottom: 8px;
+}
+
+.tagline {
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 14px;
+}
+
+.about {
+  font-size: 0.98rem;
+  color: var(--text-muted);
+  max-width: 56ch;
+}
+
+/* 2. 좌우명 카드 (4칸 · 포인트 컬러) */
+.card-motto {
+  grid-column: span 4;
+  background: linear-gradient(145deg, var(--accent) 0%, var(--accent-dark) 100%);
+  border-color: transparent;
+  color: #ffffff;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.card-motto:hover {
+  border-color: transparent;
+  box-shadow: 0 14px 32px rgba(37, 99, 235, 0.28);
+}
+
+.motto-content {
+  margin: auto 0;
+}
+
+.quote-mark {
+  display: block;
+  font-size: 3rem;
+  line-height: 0.8;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.35);
+  margin-bottom: 8px;
+}
+
+.motto-text {
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1.38;
+  letter-spacing: -0.02em;
+}
+
+.motto-caption {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* 3. 관심사 카드 (5칸) */
+.card-interests {
+  grid-column: span 5;
+}
+
+.tag-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background-color: var(--chip-bg);
+  color: var(--text);
+  font-size: 0.92rem;
+  font-weight: 600;
+  padding: 9px 14px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.tag:hover {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+
+.tag-icon {
+  width: 15px;
+  height: 15px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+/* 4. 요즘 목표 카드 (7칸) */
+.card-goals {
+  grid-column: span 7;
+}
+
+.goal-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.goal-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  background-color: var(--bg);
+  border-radius: var(--radius-md);
+}
+
+.goal-num {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--accent);
+  background-color: var(--surface);
+  border: 1px solid var(--accent-border);
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.goal-text {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+/* 5. 성장 기록 타임라인 카드 (8칸) */
+.card-timeline {
+  grid-column: span 8;
+}
+
+.timeline-list {
+  list-style: none;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.timeline-list::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background-color: var(--border);
+}
+
+.timeline-item {
+  position: relative;
+  padding-left: 28px;
+}
+
+.timeline-dot {
+  position: absolute;
+  left: 1px;
+  top: 6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: var(--surface);
+  border: 2.5px solid var(--text-muted);
+}
+
+.timeline-dot-active {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.16);
+}
+
+.timeline-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.timeline-date {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.new-badge {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  background-color: var(--accent);
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.timeline-title {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.timeline-desc {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+/* 6. 응원하기 카드 (4칸) */
+.card-cheer {
+  grid-column: span 4;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+}
+
+.cheer-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 4px 0;
+}
+
+.cheer-number {
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.cheer-number.pop {
+  transform: scale(1.18);
+  color: var(--accent);
+}
+
+.cheer-unit {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.cheer-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: var(--accent);
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 13px 18px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.cheer-btn:hover {
+  background-color: var(--accent-dark);
+}
+
+.cheer-btn:active {
+  transform: scale(0.97);
+}
+
+.btn-icon {
+  width: 17px;
+  height: 17px;
+}
+
+.cheer-message {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  min-height: 1.4em;
+}
+
+/* 하단 문구 */
+.footer {
+  text-align: center;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  margin-top: 28px;
+}
+
+/* 태블릿 / 모바일 화면에서는 1열로 깔끔하게 정렬 */
+@media (max-width: 768px) {
+  body {
+    padding: 24px 16px 28px;
+  }
+
+  .bento-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .card-hero,
+  .card-motto,
+  .card-interests,
+  .card-goals,
+  .card-timeline,
+  .card-cheer {
+    grid-column: span 1;
+  }
+
+  .card {
+    padding: 22px;
+    border-radius: 20px;
+  }
+
+  .name {
+    font-size: 1.9rem;
+  }
+
+  .motto-text {
+    font-size: 1.35rem;
+  }
+}

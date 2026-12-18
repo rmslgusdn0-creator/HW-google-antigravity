@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>혀누쨩 · 성장 프로필</title>
+  <!-- 깔끔한 한글 폰트 (인터넷이 없어도 기본 폰트로 자연스럽게 보입니다) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <!-- 디자인을 담당하는 CSS 파일 연결 -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page-wrap">
+    <!-- 벤토 그리드(Bento Grid) 메인 영역 -->
+    <main class="bento-grid">
+
+      <!-- 1. 히어로(Hero) 카드: 프로필 기본 정보 & 자기소개 -->
+      <header class="card card-hero">
+        <div class="hero-top">
+          <div class="avatar" aria-hidden="true">HW</div>
+          <span class="status-badge">
+            <span class="status-dot" aria-hidden="true"></span>
+            할 수 있다!
+          </span>
+        </div>
+        <div class="hero-body">
+          <h1 class="name">혀누쨩</h1>
+          <p class="tagline">어제보다 한 걸음 더, 오늘도 성장하고 있습니다.</p>
+          <p class="about">
+            안녕하세요, 혀누쨩입니다! 익숙한 것에 머무르지 않고 앞으로 다양한 것들을 직접 시도해 보려 합니다.
+            작은 첫걸음부터 하나씩 채워갈 저의 성장 과정을 즐겁게 지켜봐 주세요.
+          </p>
+        </div>
+      </header>
+
+      <!-- 2. 좌우명 카드 (클린 블루 포인트) -->
+      <section class="card card-motto" aria-label="좌우명">
+        <span class="card-label card-label-light">MOTTO · 좌우명</span>
+        <div class="motto-content">
+          <span class="quote-mark" aria-hidden="true">“</span>
+          <blockquote class="motto-text">
+            안 되는 건 없다.<br />일단 해보자.
+          </blockquote>
+        </div>
+        <span class="motto-caption">혀누쨩의 다짐</span>
+      </section>
+
+      <!-- 3. 관심사 카드 -->
+      <section class="card card-interests" aria-labelledby="interests-title">
+        <div class="card-head">
+          <h2 class="card-label" id="interests-title">INTERESTS · 관심사</h2>
+          <span class="mini-pill">5개</span>
+        </div>
+        <ul class="tag-list">
+          <li class="tag">
+            <svg class="tag-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <polyline points="16 18 22 12 16 6"></polyline>
+              <polyline points="8 6 2 12 8 18"></polyline>
+            </svg>
+            코딩 입문
+          </li>
+          <li class="tag">
+            <svg class="tag-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M6.5 6.5h11"></path>
+              <path d="M6.5 17.5h11"></path>
+              <path d="M3 10v4"></path>
+              <path d="M21 10v4"></path>
+              <path d="M7 5v14"></path>
+              <path d="M17 5v14"></path>
+            </svg>
+            운동
+          </li>
+          <li class="tag">
+            <svg class="tag-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect>
+              <line x1="7" y1="2" x2="7" y2="22"></line>
+              <line x1="17" y1="2" x2="17" y2="22"></line>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+            </svg>
+            영화
+          </li>
+          <li class="tag">
+            <svg class="tag-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+              <polyline points="17 6 23 6 23 12"></polyline>
+            </svg>
+            성장
+          </li>
+          <li class="tag">
+            <svg class="tag-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"></path>
+            </svg>
+            자기계발
+          </li>
+        </ul>
+      </section>
+
+      <!-- 4. 요즘 목표 카드 -->
+      <section class="card card-goals" aria-labelledby="goals-title">
+        <div class="card-head">
+          <h2 class="card-label" id="goals-title">GOALS · 요즘 목표</h2>
+          <span class="mini-pill">진행 중</span>
+        </div>
+        <ol class="goal-list">
+          <li class="goal-item">
+            <span class="goal-num">01</span>
+            <span class="goal-text">AI를 활용해 나만의 작은 프로그램 만들어 보기</span>
+          </li>
+          <li class="goal-item">
+            <span class="goal-num">02</span>
+            <span class="goal-text">스스로 정한 목표는 끝까지 이루어 내기</span>
+          </li>
+          <li class="goal-item">
+            <span class="goal-num">03</span>
+            <span class="goal-text">매일을 후회 없이, 꾸준히 최선을 다해 살아가기</span>
+          </li>
+        </ol>
+      </section>
+
+      <!-- 5. 성장 기록(타임라인) 카드 -->
+      <section class="card card-timeline" aria-labelledby="timeline-title">
+        <div class="card-head">
+          <h2 class="card-label" id="timeline-title">LOG · 성장 기록</h2>
+          <span class="mini-pill" id="timelineCount">총 1개의 기록</span>
+        </div>
+        <!--
+          앞으로 큰 작업이나 새로운 도전을 마칠 때마다
+          이 목록(#timelineList)의 맨 위에 새로운 기록(li.timeline-item)이 자동으로 추가됩니다.
+        -->
+        <ol class="timeline-list" id="timelineList">
+          <li class="timeline-item">
+            <span class="timeline-dot timeline-dot-active" aria-hidden="true"></span>
+            <div class="timeline-content">
+              <div class="timeline-meta">
+                <time class="timeline-date" datetime="2026-12-18">2026.12.18</time>
+                <span class="new-badge">NEW</span>
+              </div>
+              <h3 class="timeline-title">나만의 첫 웹페이지 제작 시작</h3>
+              <p class="timeline-desc">
+                AI와 함께 클린 블루 · 벤토 그리드 스타일의 개인 프로필 페이지를 직접 기획하고 완성했습니다.
+              </p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- 6. 응원하기 카드 -->
+      <section class="card card-cheer" aria-labelledby="cheer-title">
+        <h2 class="card-label" id="cheer-title">CHEER · 응원하기</h2>
+        <div class="cheer-stat">
+          <span class="cheer-number" id="cheerCount">0</span>
+          <span class="cheer-unit">번의 응원</span>
+        </div>
+        <button type="button" class="cheer-btn" id="cheerBtn">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
+          </svg>
+          성장 응원하기
+        </button>
+        <p class="cheer-message" id="cheerMessage" role="status" aria-live="polite">
+          작은 클릭이 큰 힘이 됩니다!
+        </p>
+      </section>
+
+    </main>
+
+    <!-- 하단 문구 -->
+    <footer class="footer">
+      <p>© 2026 혀누쨩 · 나의 성장 기록</p>
+    </footer>
+  </div>
+
+  <!-- 버튼 클릭 등 동작을 담당하는 JavaScript 파일 연결 -->
+  <script src="script.js"></script>
+</body>
+</html>
