@@ -1,0 +1,15 @@
+# 운영체제가 자동으로 만드는 숨김·임시 파일
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# 비밀번호나 API 키 같은 민감한 설정 파일 (절대 공개 금지!)
+.env
+.env.local
+
+# 임시 파일 및 로그 파일
+*.log
+*.tmp
+
+# 나중에 Node.js 등을 쓸 때 자동으로 설치되는 대용량 폴더
+node_modules/
