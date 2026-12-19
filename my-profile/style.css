@@ -450,6 +450,91 @@ body {
   min-height: 1.4em;
 }
 
+/* 5. 만든 결과물(프로젝트) 카드 (12칸) */
+.card-projects {
+  grid-column: span 12;
+}
+
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.project-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border-radius: var(--radius-md);
+  background-color: var(--chip-bg);
+  border: 1px solid var(--border);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.project-item:hover {
+  transform: translateY(-2px);
+  background-color: var(--accent-soft);
+  border-color: var(--accent-border);
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.12);
+}
+
+.project-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.project-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background-color: var(--text);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.project-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  background-color: #ffffff;
+  border: 1px solid var(--accent-border);
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+
+.project-name {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.project-desc {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.project-link-text {
+  margin-top: auto;
+  padding-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
 /* 하단 문구 */
 .footer {
   text-align: center;
@@ -473,6 +558,7 @@ body {
   .card-motto,
   .card-interests,
   .card-goals,
+  .card-projects,
   .card-timeline,
   .card-cheer {
     grid-column: span 1;
