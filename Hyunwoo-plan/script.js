@@ -1,26 +1,34 @@
-const STORAGE_KEY = "hyeonoo_plan_v1";
+const SUPABASE_URL = "https://cfupsbzboqrzpdtdwsbj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_SaBJAKsb0W2MxSuDilcTWQ__C1ITIIt";
+
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const WEEKDAY_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
 
-const DEFAULT_DATA = {
-  habits: [
-    { id: "d1", type: "daily", name: "운동하기", history: [] },
-    { id: "d2", type: "daily", name: "코딩 공부", history: [] },
-    { id: "d3", type: "daily", name: "자격증 공부", history: [] },
-    { id: "d4", type: "daily", name: "독서 15분", history: [] },
-    { id: "d5", type: "daily", name: "물 2L 마시기", history: [] },
-    { id: "w1", type: "weekly", name: "이번 주 공부 내용 복습하기", history: [] },
-    { id: "w2", type: "weekly", name: "영화 1편 감상하기", history: [] },
-    { id: "w3", type: "weekly", name: "다음 주 목표 정리하기", history: [] }
-  ]
-};
+const DEFAULT_HABITS = [
+  { id: "d1", type: "daily", name: "운동하기", history: [] },
+  { id: "d2", type: "daily", name: "코딩 공부", history: [] },
+  { id: "d3", type: "daily", name: "자격증 공부", history: [] },
+  { id: "d4", type: "daily", name: "독서 15분", history: [] },
+  { id: "d5", type: "daily", name: "물 2L 마시기", history: [] },
+  { id: "w1", type: "weekly", name: "이번 주 공부 내용 복습하기", history: [] },
+  { id: "w2", type: "weekly", name: "영화 1편 감상하기", history: [] },
+  { id: "w3", type: "weekly", name: "다음 주 목표 정리하기", history: [] }
+];
 
-let state = loadState();
+let state = { habits: structuredClone(DEFAULT_HABITS) };
+let currentUser = null;
 let selectedType = "daily";
 
 // DOM 요소
 const todayLabel = document.getElementById("todayLabel");
 const weekRangeLabel = document.getElementById("weekRangeLabel");
+const modeBadge = document.getElementById("modeBadge");
+const openLoginBtn = document.getElementById("openLoginBtn");
+const logoutBtn = document.getElementById("logoutBtn");
+const readonlyBanner = document.getElementById("readonlyBanner");
+const addCard = document.getElementById("addCard");
+const syncStatusText = document.getElementById("syncStatusText");
 
 const dailyCountBadge = document.getElementById("dailyCountBadge");
 const dailyRateText = document.getElementById("dailyRateText");
@@ -45,6 +53,15 @@ const dailyEmptyState = document.getElementById("dailyEmptyState");
 const weeklyEmptyState = document.getElementById("weeklyEmptyState");
 const historyGrid = document.getElementById("historyGrid");
 
+// 로그인 모달 요소
+const loginModal = document.getElementById("loginModal");
+const closeLoginBtn = document.getElementById("closeLoginBtn");
+const loginForm = document.getElementById("loginForm");
+const loginEmail = document.getElementById("loginEmail");
+const loginPassword = document.getElementById("loginPassword");
+const loginError = document.getElementById("loginError");
+const loginSubmitBtn = document.getElementById("loginSubmitBtn");
+
 // 날짜 유틸리티 (로컬 시간대 기준)
 function pad2(num) {
   return String(num).padStart(2, "0");
@@ -56,7 +73,7 @@ function toDateKey(date) {
 
 function getMondayOfWeek(date) {
   const copy = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  const day = copy.getDay(); // 0(일) ~ 6(토)
+  const day = copy.getDay();
   const diff = day === 0 ? -6 : 1 - day;
   copy.setDate(copy.getDate() + diff);
   return copy;
@@ -84,28 +101,88 @@ function formatHeaderDates(now) {
   weekRangeLabel.textContent = `이번 주 · ${rangeText}`;
 }
 
-// 저장 및 불러오기
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return structuredClone(DEFAULT_DATA);
-    }
-    const parsed = JSON.parse(raw);
-    if (!parsed || !Array.isArray(parsed.habits)) {
-      return structuredClone(DEFAULT_DATA);
-    }
-    return parsed;
-  } catch (error) {
-    return structuredClone(DEFAULT_DATA);
-  }
+function isAdminMode() {
+  return Boolean(currentUser);
 }
 
-function saveState() {
+function updateModeUI() {
+  const admin = isAdminMode();
+  document.body.classList.toggle("is-readonly", !admin);
+  modeBadge.textContent = admin ? "관리자 편집 모드" : "읽기 전용";
+  modeBadge.classList.toggle("is-admin", admin);
+  openLoginBtn.classList.toggle("hidden", admin);
+  logoutBtn.classList.toggle("hidden", !admin);
+  readonlyBanner.classList.toggle("hidden", admin);
+  addCard.classList.toggle("hidden", !admin);
+}
+
+// 클라우드 데이터 불러오기
+async function loadFromCloud() {
+  syncStatusText.textContent = "혀누플 · 클라우드에서 최신 기록 불러오는 중...";
+
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (error) {
-    // 저장 공간 제한 등 예외 상황 무시
+    if (currentUser) {
+      const { data, error } = await supabaseClient
+        .from("habit_states")
+        .select("habits, updated_at")
+        .eq("user_id", currentUser.id)
+        .maybeSingle();
+
+      if (error) throw error;
+
+      if (data && Array.isArray(data.habits)) {
+        state.habits = data.habits;
+        syncStatusText.textContent = "혀누플 · 클라우드 실시간 동기화 연결됨";
+      } else {
+        // 최초 로그인 시 기본 습관을 클라우드에 첫 저장
+        state.habits = structuredClone(DEFAULT_HABITS);
+        await saveToCloud();
+      }
+    } else {
+      // 방문자 읽기 전용: 가장 최근 업데이트된 관리자 기록 조회
+      const { data, error } = await supabaseClient
+        .from("habit_states")
+        .select("habits, updated_at")
+        .order("updated_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (error) throw error;
+
+      if (data && Array.isArray(data.habits)) {
+        state.habits = data.habits;
+        syncStatusText.textContent = "혀누플 · 혀누쨩의 실시간 클라우드 기록을 보고 있습니다 (읽기 전용)";
+      } else {
+        state.habits = structuredClone(DEFAULT_HABITS);
+        syncStatusText.textContent = "혀누플 · 아직 등록된 클라우드 기록이 없어 기본 화면을 표시 중입니다 (읽기 전용)";
+      }
+    }
+  } catch (err) {
+    syncStatusText.textContent = "혀누플 · 클라우드 연결을 확인해 주세요 (오프라인 표시)";
+  }
+
+  render();
+}
+
+// 클라우드 데이터 저장 (관리자 로그인 상태에서만 동작)
+async function saveToCloud() {
+  if (!currentUser) return;
+  syncStatusText.textContent = "혀누플 · 클라우드에 저장 중...";
+
+  try {
+    const { error } = await supabaseClient.from("habit_states").upsert(
+      {
+        user_id: currentUser.id,
+        habits: state.habits,
+        updated_at: new Date().toISOString()
+      },
+      { onConflict: "user_id" }
+    );
+
+    if (error) throw error;
+    syncStatusText.textContent = "혀누플 · 클라우드에 안전하게 저장됨 (PC · 스마트폰 자동 동기화)";
+  } catch (err) {
+    syncStatusText.textContent = "혀누플 · 저장 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
   }
 }
 
@@ -143,7 +220,9 @@ function calculateWeeklyStreak(history, now) {
 }
 
 // 습관 체크 토글
-function toggleHabit(id) {
+async function toggleHabit(id) {
+  if (!isAdminMode()) return;
+
   const now = new Date();
   const habit = state.habits.find((item) => item.id === id);
   if (!habit) return;
@@ -157,19 +236,23 @@ function toggleHabit(id) {
     habit.history.push(key);
   }
 
-  saveState();
   render();
+  await saveToCloud();
 }
 
 // 습관 삭제
-function deleteHabit(id) {
+async function deleteHabit(id) {
+  if (!isAdminMode()) return;
+
   state.habits = state.habits.filter((item) => item.id !== id);
-  saveState();
   render();
+  await saveToCloud();
 }
 
 // 습관 추가
-function addHabit(name, type) {
+async function addHabit(name, type) {
+  if (!isAdminMode()) return;
+
   const trimmed = name.trim();
   if (!trimmed) return;
 
@@ -180,8 +263,8 @@ function addHabit(name, type) {
     history: []
   });
 
-  saveState();
   render();
+  await saveToCloud();
 }
 
 // 리스트 아이템 생성
@@ -199,6 +282,7 @@ function createHabitElement(habit, now) {
   const checkBtn = document.createElement("button");
   checkBtn.type = "button";
   checkBtn.className = "habit-check-btn";
+  checkBtn.disabled = !isAdminMode();
   checkBtn.setAttribute("aria-pressed", String(isDone));
   checkBtn.addEventListener("click", () => toggleHabit(habit.id));
 
@@ -237,7 +321,7 @@ function createHabitElement(habit, now) {
 
 function getHintMessage(rate, total, isDaily) {
   if (total === 0) {
-    return isDaily ? "일일 습관을 추가해 시작해 보세요." : "주간 습관을 추가해 시작해 보세요.";
+    return isDaily ? "등록된 일일 습관이 없습니다." : "등록된 주간 습관이 없습니다.";
   }
   if (rate === 100) {
     return isDaily ? "오늘의 일일 습관을 모두 해냈어요!" : "이번 주 목표를 완벽하게 달성했어요!";
@@ -248,7 +332,7 @@ function getHintMessage(rate, total, isDaily) {
   if (rate > 0) {
     return "좋은 시작이에요! 하나씩 더 채워볼까요?";
   }
-  return isDaily ? "오늘의 첫 습관을 체크해 보세요!" : "이번 주 목표를 하나씩 채워가요!";
+  return isDaily ? "오늘의 첫 습관을 기다리고 있어요!" : "이번 주 목표를 하나씩 채워가요!";
 }
 
 // 최근 7일 보드 렌더링
@@ -304,7 +388,6 @@ function render() {
   const dailyHabits = state.habits.filter((h) => h.type === "daily");
   const weeklyHabits = state.habits.filter((h) => h.type === "weekly");
 
-  // 일일 요약
   const dailyDone = dailyHabits.filter((h) => h.history.includes(todayKey)).length;
   const dailyRate = dailyHabits.length > 0 ? Math.round((dailyDone / dailyHabits.length) * 100) : 0;
   dailyCountBadge.textContent = `${dailyDone} / ${dailyHabits.length}`;
@@ -313,7 +396,6 @@ function render() {
   dailyProgressFill.style.width = `${dailyRate}%`;
   dailyProgressTrack.setAttribute("aria-valuenow", String(dailyRate));
 
-  // 주간 요약
   const weeklyDone = weeklyHabits.filter((h) => h.history.includes(weekKey)).length;
   const weeklyRate = weeklyHabits.length > 0 ? Math.round((weeklyDone / weeklyHabits.length) * 100) : 0;
   weeklyCountBadge.textContent = `${weeklyDone} / ${weeklyHabits.length}`;
@@ -322,7 +404,6 @@ function render() {
   weeklyProgressFill.style.width = `${weeklyRate}%`;
   weeklyProgressTrack.setAttribute("aria-valuenow", String(weeklyRate));
 
-  // 리스트 렌더링
   dailyHabitList.innerHTML = "";
   dailyHabits.forEach((habit) => {
     dailyHabitList.appendChild(createHabitElement(habit, now));
@@ -335,11 +416,58 @@ function render() {
   });
   weeklyEmptyState.classList.toggle("hidden", weeklyHabits.length > 0);
 
-  // 7일 기록 보드
   renderHistoryBoard(dailyHabits, now);
 }
 
-// 이벤트 연결
+// 로그인 모달 제어
+function openLoginModal() {
+  loginError.classList.add("hidden");
+  loginError.textContent = "";
+  loginModal.classList.remove("hidden");
+  loginEmail.focus();
+}
+
+function closeLoginModal() {
+  loginModal.classList.add("hidden");
+  loginForm.reset();
+}
+
+openLoginBtn.addEventListener("click", openLoginModal);
+closeLoginBtn.addEventListener("click", closeLoginModal);
+loginModal.addEventListener("click", (event) => {
+  if (event.target === loginModal) {
+    closeLoginModal();
+  }
+});
+
+loginForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  loginError.classList.add("hidden");
+  loginSubmitBtn.disabled = true;
+  loginSubmitBtn.textContent = "로그인 중...";
+
+  const { error } = await supabaseClient.auth.signInWithPassword({
+    email: loginEmail.value.trim(),
+    password: loginPassword.value
+  });
+
+  loginSubmitBtn.disabled = false;
+  loginSubmitBtn.textContent = "로그인";
+
+  if (error) {
+    loginError.textContent = "이메일 또는 비밀번호가 올바르지 않습니다.";
+    loginError.classList.remove("hidden");
+    return;
+  }
+
+  closeLoginModal();
+});
+
+logoutBtn.addEventListener("click", async () => {
+  await supabaseClient.auth.signOut();
+});
+
+// 습관 추가 이벤트
 typeDailyBtn.addEventListener("click", () => {
   selectedType = "daily";
   typeDailyBtn.classList.add("is-active");
@@ -354,11 +482,33 @@ typeWeeklyBtn.addEventListener("click", () => {
   habitInput.placeholder = "새 주간 습관을 입력하세요 (예: 주말 대청소, 주간 회고)";
 });
 
-addHabitForm.addEventListener("submit", (event) => {
+addHabitForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  addHabit(habitInput.value, selectedType);
+  const value = habitInput.value;
   habitInput.value = "";
+  await addHabit(value, selectedType);
   habitInput.focus();
 });
 
-render();
+// 다른 기기에서 수정 후 탭으로 돌아왔을 때 최신 데이터 자동 동기화
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") {
+    loadFromCloud();
+  }
+});
+
+// 초기화 및 인증 상태 감시
+async function init() {
+  const { data } = await supabaseClient.auth.getSession();
+  currentUser = data?.session?.user || null;
+  updateModeUI();
+  await loadFromCloud();
+
+  supabaseClient.auth.onAuthStateChange(async (_event, session) => {
+    currentUser = session?.user || null;
+    updateModeUI();
+    await loadFromCloud();
+  });
+}
+
+init();
