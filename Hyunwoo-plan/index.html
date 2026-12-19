@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>혀누플 · 일일·주간 습관 체크리스트</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page-wrap">
+    <!-- 상단 헤더 -->
+    <header class="bento-card header-card">
+      <div class="header-left">
+        <div class="brand-mark" aria-hidden="true">HW</div>
+        <div>
+          <div class="brand-row">
+            <h1 class="app-title">혀누플</h1>
+            <span class="status-pill">오늘도 성장 중</span>
+          </div>
+          <p class="date-subtitle" id="todayLabel">날짜 불러오는 중...</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <span class="week-chip" id="weekRangeLabel">이번 주</span>
+      </div>
+    </header>
+
+    <!-- 달성률 요약 카드 2개 -->
+    <section class="summary-grid" aria-label="달성률 요약">
+      <article class="bento-card summary-card summary-daily">
+        <div class="card-head">
+          <span class="eyebrow">DAILY · 오늘의 일일 습관</span>
+          <span class="count-badge" id="dailyCountBadge">0 / 0</span>
+        </div>
+        <div class="rate-row">
+          <strong class="rate-number" id="dailyRateText">0%</strong>
+          <span class="rate-hint" id="dailyHintText">오늘의 첫 습관을 체크해 보세요!</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="dailyProgressTrack">
+          <div class="progress-fill" id="dailyProgressFill"></div>
+        </div>
+      </article>
+
+      <article class="bento-card summary-card summary-weekly">
+        <div class="card-head">
+          <span class="eyebrow">WEEKLY · 이번 주 주간 습관</span>
+          <span class="count-badge badge-indigo" id="weeklyCountBadge">0 / 0</span>
+        </div>
+        <div class="rate-row">
+          <strong class="rate-number" id="weeklyRateText">0%</strong>
+          <span class="rate-hint" id="weeklyHintText">이번 주 목표를 하나씩 채워가요!</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="weeklyProgressTrack">
+          <div class="progress-fill fill-indigo" id="weeklyProgressFill"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 새 습관 추가 바 -->
+    <section class="bento-card add-card" aria-label="새 습관 추가">
+      <form class="add-form" id="addHabitForm">
+        <div class="type-toggle" role="group" aria-label="습관 유형 선택">
+          <button type="button" class="type-btn is-active" data-type="daily" id="typeDailyBtn">일일 습관</button>
+          <button type="button" class="type-btn" data-type="weekly" id="typeWeeklyBtn">주간 습관</button>
+        </div>
+        <input
+          type="text"
+          id="habitInput"
+          class="habit-input"
+          placeholder="새 습관을 입력하세요 (예: 스트레칭 10분, 주말 산책)"
+          maxlength="40"
+          autocomplete="off"
+        />
+        <button type="submit" class="add-submit-btn">추가하기</button>
+      </form>
+    </section>
+
+    <!-- 일일 습관 & 주간 습관 메인 보드 -->
+    <main class="habits-grid">
+      <!-- 일일 습관 리스트 -->
+      <section class="bento-card habit-section" aria-labelledby="dailySectionTitle">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">DAILY ROUTINE</span>
+            <h2 class="section-title" id="dailySectionTitle">일일 습관</h2>
+          </div>
+          <span class="section-meta" id="dailySectionMeta">매일 자정에 새 체크 시작</span>
+        </div>
+        <ul class="habit-list" id="dailyHabitList"></ul>
+        <p class="empty-state hidden" id="dailyEmptyState">등록된 일일 습관이 없습니다. 위에서 새 습관을 추가해 보세요!</p>
+      </section>
+
+      <!-- 주간 습관 리스트 -->
+      <section class="bento-card habit-section" aria-labelledby="weeklySectionTitle">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">WEEKLY ROUTINE</span>
+            <h2 class="section-title" id="weeklySectionTitle">주간 습관</h2>
+          </div>
+          <span class="section-meta" id="weeklySectionMeta">매주 월요일에 새 체크 시작</span>
+        </div>
+        <ul class="habit-list" id="weeklyHabitList"></ul>
+        <p class="empty-state hidden" id="weeklyEmptyState">등록된 주간 습관이 없습니다. 위에서 주간 습관을 추가해 보세요!</p>
+      </section>
+    </main>
+
+    <!-- 최근 7일 일일 습관 기록 보드 -->
+    <section class="bento-card history-card" aria-labelledby="historyTitle">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">LAST 7 DAYS</span>
+          <h2 class="section-title" id="historyTitle">최근 7일 일일 달성 기록</h2>
+        </div>
+        <span class="section-meta">일일 습관 기준</span>
+      </div>
+      <div class="history-grid" id="historyGrid"></div>
+    </section>
+
+    <footer class="footer-note">
+      <p>혀누플 · 기록은 현재 브라우저에 자동 저장됩니다.</p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
