@@ -7,8 +7,15 @@ if (timelineList && timelineCount) {
   timelineCount.textContent = `총 ${count}개의 기록`;
 }
 
-// 2. 응원하기 버튼 & 횟수 저장 (브라우저를 새로고침해도 유지됩니다)
-const STORAGE_KEY = "hyeonujjang_cheer_count";
+// 2. 응원하기 버튼 & Supabase 클라우드 누적 카운터
+const SUPABASE_URL = "https://cfupsbzboqrzpdtdwsbj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_SaBJAKsb0W2MxSuDilcTWQ__C1ITIIt";
+
+const supabaseClient =
+  window.supabase && window.supabase.createClient
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+    : null;
+
 const cheerBtn = document.getElementById("cheerBtn");
 const cheerCountEl = document.getElementById("cheerCount");
 const cheerMessageEl = document.getElementById("cheerMessage");
@@ -21,23 +28,33 @@ const messages = [
 ];
 
 let cheerCount = 0;
-try {
-  cheerCount = Number(localStorage.getItem(STORAGE_KEY) || "0");
-} catch {
-  cheerCount = 0;
-}
-cheerCountEl.textContent = cheerCount.toLocaleString("ko-KR");
-
 let messageTimer;
 
-cheerBtn.addEventListener("click", () => {
-  cheerCount += 1;
-  try {
-    localStorage.setItem(STORAGE_KEY, String(cheerCount));
-  } catch {
-    // 저장이 제한된 환경에서도 화면 숫자는 정상적으로 올라갑니다
-  }
+function renderCheerCount(value) {
+  cheerCount = Number(value) || 0;
   cheerCountEl.textContent = cheerCount.toLocaleString("ko-KR");
+}
+
+async function loadCheerCount() {
+  if (!supabaseClient) return;
+  try {
+    const { data, error } = await supabaseClient
+      .from("profile_cheers")
+      .select("count")
+      .eq("id", "main")
+      .maybeSingle();
+
+    if (!error && data) {
+      renderCheerCount(data.count);
+    }
+  } catch {
+    // 네트워크 오류 시 현재 화면 값 유지
+  }
+}
+
+cheerBtn.addEventListener("click", async () => {
+  // 클릭 즉시 화면에 반영 (부드러운 반응)
+  renderCheerCount(cheerCount + 1);
 
   // 숫자가 살짝 커지는 애니메이션 효과
   cheerCountEl.classList.remove("pop");
@@ -53,4 +70,25 @@ cheerBtn.addEventListener("click", () => {
   messageTimer = setTimeout(() => {
     cheerMessageEl.textContent = "작은 클릭이 큰 힘이 됩니다!";
   }, 2600);
+
+  // 클라우드 데이터베이스에 +1 영구 누적 저장
+  if (supabaseClient) {
+    try {
+      const { data, error } = await supabaseClient.rpc("increment_profile_cheer");
+      if (!error && typeof data === "number") {
+        renderCheerCount(data);
+      }
+    } catch {
+      // 일시적 통신 오류 무시
+    }
+  }
 });
+
+// 다른 탭/기기에서 돌아왔을 때 최신 응원 수 자동 동기화
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") {
+    loadCheerCount();
+  }
+});
+
+loadCheerCount();
